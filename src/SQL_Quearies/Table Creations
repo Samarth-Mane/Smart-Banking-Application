@@ -1,0 +1,68 @@
+1. At first creating the Database
+create database banking_application;
+
+
+2. This is the table to inset the data of the new customer into the bank server
+CREATE TABLE create_new_account (
+    acc_no BIGINT PRIMARY KEY,
+    balance DOUBLE DEFAULT 0,
+    date_of_creation DATE DEFAULT (CURDATE()),
+    name VARCHAR(50) NOT NULL,
+    phoneNumber VARCHAR(10) NOT NULL,
+    pin INT NOT NULL
+);
+Description -
+acc_no BIGINT PRIMARY KEY → Unique account number
+balance DOUBLE DEFAULT 0 → Default balance is 0
+date_of_creation DATE DEFAULT (CURDATE()) → Automatically stores current date
+name VARCHAR(50) NOT NULL → Customer name (required)
+phoneNumber VARCHAR(10) NOT NULL → Phone number (required)
+pin INT NOT NULL → PIN (required)
+
+
+
+3. The next table is to insert the data of the particular loan of that particular customer
+CREATE TABLE loansection (
+    loan_id INT AUTO_INCREMENT PRIMARY KEY,
+    acc_no BIGINT,
+    name VARCHAR(100),
+    loan_type VARCHAR(50),
+    loan_amount DOUBLE,
+    interest_rate DOUBLE DEFAULT 12,
+    duration INT,
+    loan_status VARCHAR(20),
+    emi DOUBLE,
+    FOREIGN KEY (acc_no) REFERENCES bank_account(acc_no)
+);
+Description -
+loan_id INT AUTO_INCREMENT PRIMARY KEY → Unique loan ID
+acc_no BIGINT → Links to bank account (foreign key)
+name VARCHAR(100) → Borrower name
+loan_type VARCHAR(50) → Type (Home, Car, Personal, etc.)
+loan_amount DOUBLE → Loan amount
+interest_rate DOUBLE DEFAULT 12 → Default interest rate = 12%
+duration INT → Loan duration (months/years based on your logic)
+loan_status VARCHAR(20) → Active / Closed / Pending
+emi DOUBLE → Monthly EMI
+FOREIGN KEY → Connects loan to bank_account
+
+
+
+4. The last table is to show the transaction of the particular customer and store the value in the original account
+CREATE TABLE transactions (
+    txn_id INT AUTO_INCREMENT PRIMARY KEY,
+    acc_no BIGINT NOT NULL,
+    txn_type ENUM('Deposit','Withdraw','Transfer') NOT NULL,
+    amount DOUBLE NOT NULL,
+    balance_after DOUBLE NOT NULL,
+    txn_date TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (acc_no) REFERENCES bank_account(acc_no)
+);
+Description -
+txn_id INT AUTO_INCREMENT PRIMARY KEY → Unique transaction ID
+acc_no BIGINT NOT NULL → Account number (linked to bank_account)
+txn_type ENUM(...) → Only allows Deposit, Withdraw, Transfer
+amount DOUBLE NOT NULL → Transaction amount
+balance_after DOUBLE NOT NULL → Balance after transaction
+txn_date TIMESTAMP DEFAULT CURRENT_TIMESTAMP → Auto timestamp
+FOREIGN KEY → Maintains relation with bank account
